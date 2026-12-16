@@ -46,6 +46,11 @@ class Home extends BaseController
             return redirect()->to(site_url('/'));
         }
 
+        // A real visitor sends one or two; more than 5 in 10 minutes from one IP is a bot filling the table
+        if (! service('throttler')->check('contacto-' . md5((string) $this->request->getIPAddress()), 5, MINUTE * 10)) {
+            return redirect()->to(site_url('/') . '#contacto')->with('ok', '¡Gracias! Ya recibimos tus datos.');
+        }
+
         (new ContactoModel())->insert($d);
 
         $cfg   = (new ConfigModel())->todo();

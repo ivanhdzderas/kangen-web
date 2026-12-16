@@ -18,6 +18,10 @@ class Auth extends BaseController
 
     public function intentar()
     {
+        if (! service('throttler')->check('login-' . md5((string) $this->request->getIPAddress()), 5, MINUTE)) {
+            return redirect()->back()->withInput()->with('error', 'Demasiados intentos. Espera un minuto.');
+        }
+
         $usuario  = trim((string) $this->request->getPost('usuario'));
         $password = (string) $this->request->getPost('password');
         $user     = (new UsuarioModel())->where('usuario', $usuario)->first();
